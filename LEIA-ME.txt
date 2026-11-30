@@ -1,15 +1,29 @@
-DEVOCIONAL DIÁRIO - app instalável (PWA)
+DEVOCIONAL DIÁRIO - gerar APK pelo GitHub
 
-Arquivos: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png
-Mantenha todos na mesma pasta.
+O GitHub compila o APK sozinho, sem você instalar nada no computador.
 
-1) Publicar (precisa de endereço https):
-   - Netlify Drop: acesse app.netlify.com/drop e arraste a pasta.
-   - Ou GitHub Pages / Cloudflare Pages / Vercel.
-2) Instalar no celular:
-   - Android (Chrome): menu ⋮ > Instalar app.
-   - iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
-   - Computador (Chrome/Edge): ícone de instalar na barra de endereço.
-3) Depois de aberto uma vez, funciona offline.
+PASSO A PASSO
+1. Crie uma conta em github.com (se ainda não tiver) e clique em New repository.
+   Nome: devocional-diario. Deixe público ou privado e crie.
+2. Envie os arquivos: no repositório, clique em Add file > Upload files e arraste
+   o conteúdo desta pasta (www, package.json, capacitor.config.json, .gitignore).
+   Clique em Commit changes.
+3. Crie o arquivo do workflow: Add file > Create new file. No nome, digite exatamente:
+   .github/workflows/build-apk.yml
+   Cole o conteúdo do arquivo build-apk.yml desta pasta e clique em Commit changes.
+   (Se o envio por arrastar já levou a pasta .github, pule este passo.)
+4. Abra a aba Actions. Se pedir, clique em "I understand, enable workflows".
+   Escolha "Gerar APK" e clique em Run workflow. Espere uns 5 a 10 minutos.
+5. Quando ficar verde, abra a execução e baixe o arquivo "devocional-apk" em Artifacts.
+   Extraia o zip: dentro está o app-debug.apk.
+6. No celular Android, copie o APK, toque nele e permita "instalar de fontes desconhecidas".
 
-Para virar APK / Google Play: use pwabuilder.com com o endereço publicado.
+ATUALIZAR O APP
+Mude o conteúdo da pasta www no GitHub e faça commit. O workflow roda sozinho
+e gera um APK novo. Instale o novo APK por cima do antigo; seus dados são mantidos.
+
+OBSERVAÇÕES
+- Este é um APK de teste (debug). Serve para instalar no seu celular e de amigos.
+- Para a Play Store é preciso um AAB assinado, que dá para adicionar depois.
+- O ícone do APK é o padrão do Capacitor. Dá para trocar depois com @capacitor/assets.
+- Notificações com o app fechado não funcionam nesta versão.
