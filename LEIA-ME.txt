@@ -1,0 +1,15 @@
+DEVOCIONAL DIÁRIO - app instalável (PWA)
+
+Arquivos: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png
+Mantenha todos na mesma pasta.
+
+1) Publicar (precisa de endereço https):
+   - Netlify Drop: acesse app.netlify.com/drop e arraste a pasta.
+   - Ou GitHub Pages / Cloudflare Pages / Vercel.
+2) Instalar no celular:
+   - Android (Chrome): menu ⋮ > Instalar app.
+   - iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
+   - Computador (Chrome/Edge): ícone de instalar na barra de endereço.
+3) Depois de aberto uma vez, funciona offline.
+
+Para virar APK / Google Play: use pwabuilder.com com o endereço publicado.
