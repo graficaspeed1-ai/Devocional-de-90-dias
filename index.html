@@ -167,14 +167,14 @@ function renderEstudo(){
  <label for="aiAudience">Público-alvo</label><input id="aiAudience" placeholder="Ex.: adultos, jovens, novos convertidos">
  <button class="primary" id="gerarEstudo">Gerar com IA</button>
  <p id="aiStatus" class="mute" role="status" aria-live="polite"></p>
- </div><div id="aiOutput"></div>`;
+ </div><div id="aiOutput">${S.aiDaily&&S.aiDaily[K]?`<div class="ai-panel ai-result"><h3>Estudo salvo de hoje</h3>${esc(S.aiDaily[K])}</div>`:""}</div>`;
 }
 async function gerarConteudoIA(){
  const btn=$("#gerarEstudo"),status=$("#aiStatus"),out=$("#aiOutput"),cfg={endpoint:$("#aiEndpoint").value.trim().replace(/\/$/,""),token:$("#aiToken").value.trim(),provider:$("#aiProvider").value};
  S.aiConfig=cfg;save();
  if(!cfg.endpoint||!/^https:\/\//i.test(cfg.endpoint)||!cfg.token){status.textContent="Informe o endereço HTTPS do Worker e o token de acesso.";return}
  const mode=$("#aiMode").value,days=Math.max(1,Math.min(30,Number($("#aiDays").value)||7));
- const payload={mode,days,theme:$("#aiTheme").value.trim(),passage:$("#aiPassage").value.trim(),level:$("#aiLevel").value,audience:$("#aiAudience").value.trim(),date:K};
+ const payload={mode,days,provider:cfg.provider,theme:$("#aiTheme").value.trim(),passage:$("#aiPassage").value.trim(),level:$("#aiLevel").value,audience:$("#aiAudience").value.trim(),date:K};
  btn.disabled=true;btn.textContent="Preparando estudo…";status.textContent="Conectando ao provedor selecionado…";out.innerHTML="";
  try{
   const response=await fetch(cfg.endpoint+"/api/devotional",{method:"POST",headers:{"Content-Type":"application/json","X-App-Token":cfg.token},body:JSON.stringify(payload)});
