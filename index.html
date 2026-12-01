@@ -146,6 +146,10 @@ function renderBiblia(){
  $("#view").innerHTML=`<h2 class="serif">Bíblia em 1 ano</h2><p class="mute">Leia a Bíblia inteira em 365 dias, seguindo a ordem dos livros. Marque cada leitura quando concluir.</p><div class="bible-today"><p class="mute">Sua leitura de hoje · Dia ${dia} de 365</p><h3 style="margin:4px 0 8px">${atual.ref}</h3><label class="bible-day" style="margin:0"><input type="checkbox" data-bible-day="${dia}" ${checks[dia]?"checked":""}><span><span class="bible-ref">Marcar leitura do dia ${dia} como concluída</span><br><span class="mute">Leia os capítulos na sua Bíblia e marque o check.</span></span></label></div><p><strong>${feitos} de 365 dias concluídos</strong> <span class="mute">· ${pct}%</span></p><div class="bible-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><h3>Data de início</h3><div class="bible-controls"><input type="date" id="bibliaInicio" value="${start}" aria-label="Data de início do plano"><button id="salvarBibliaInicio">Salvar</button></div><h3>Plano completo</h3><p class="mute">Leituras distribuídas pelos 66 livros, do Gênesis ao Apocalipse. Você pode marcar ou desmarcar qualquer dia.</p><div>${BIBLE_PLAN.map(item=>`<label class="bible-day ${checks[item.day]?"done":""}"><input type="checkbox" data-bible-day="${item.day}" ${checks[item.day]?"checked":""}><span><span class="mute">Dia ${item.day}${item.day===dia?" · HOJE":""}</span><br><span class="bible-ref">${item.ref}</span></span></label>`).join("")}</div>`;
 }
 
+function savedPlansHtml(){
+ const plans=S.aiPlans||[];if(!plans.length)return "";
+ return '<div class="ai-panel"><h3>Meus planos personalizados</h3>'+plans.map(p=>'<div class="ai-day"><strong>'+esc(p.theme)+'</strong><p class="mute">'+new Date(p.createdAt).toLocaleDateString("pt-BR")+' · '+p.days.length+' dias</p>'+p.days.map((d,i)=>'<p><strong>Dia '+(i+1)+':</strong> '+esc(d.title||"Estudo")+' — '+esc(d.passage||"")+'</p>').join("")+'</div>').join("")+'</div>';
+}
 function renderEstudo(){
  const cfg=S.aiConfig||{};
  $("#view").innerHTML=`<h2 class="serif">Estudo bíblico diário</h2>
@@ -167,7 +171,7 @@ function renderEstudo(){
  <label for="aiAudience">Público-alvo</label><input id="aiAudience" placeholder="Ex.: adultos, jovens, novos convertidos">
  <button class="primary" id="gerarEstudo">Gerar com IA</button>
  <p id="aiStatus" class="mute" role="status" aria-live="polite"></p>
- </div><div id="aiOutput">${S.aiDaily&&S.aiDaily[K]?`<div class="ai-panel ai-result"><h3>Estudo salvo de hoje</h3>${esc(S.aiDaily[K])}</div>`:""}</div>`;
+ </div><div id="aiOutput">${S.aiDaily&&S.aiDaily[K]?`<div class="ai-panel ai-result"><h3>Estudo salvo de hoje</h3>${esc(S.aiDaily[K])}</div>`:""}${savedPlansHtml()}</div>`;
 }
 async function gerarConteudoIA(){
  const btn=$("#gerarEstudo"),status=$("#aiStatus"),out=$("#aiOutput"),cfg={endpoint:$("#aiEndpoint").value.trim().replace(/\/$/,""),token:$("#aiToken").value.trim(),provider:$("#aiProvider").value};
