@@ -41,12 +41,14 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .streak{display:inline-block;margin-top:10px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;font-size:.9rem;font-weight:600}
 .entry{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
 .entry p+p{margin-top:6px}
+
+.ai-panel{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.ai-panel label{display:block;font-weight:600;margin:10px 0 5px}.ai-panel input,.ai-panel select,.ai-panel textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px}.ai-result{white-space:pre-wrap;overflow-wrap:anywhere}.ai-day{border-top:1px solid var(--line);padding:12px 0}.ai-day h3{margin:6px 0}
 </style>
 </head>
 <body>
 <main>
   <h1 id="data"></h1>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="hoje" aria-selected="true">Hoje</button><button role="tab" data-tab="biblia" aria-selected="false">Bíblia em 1 ano</button><button role="tab" data-tab="notas" aria-selected="false">Anotações</button><button role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="hoje" aria-selected="true">Hoje</button><button role="tab" data-tab="estudo" aria-selected="false">Estudo + IA</button><button role="tab" data-tab="biblia" aria-selected="false">Bíblia em 1 ano</button><button role="tab" data-tab="notas" aria-selected="false">Anotações</button><button role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button></div>
   <section id="view"></section>
 </main>
 <script>
@@ -143,6 +145,55 @@ function renderBiblia(){
  const start=S.bibliaInicio||K,[y,m,dd]=start.split("-").map(Number),inicio=new Date(y,m-1,dd),dia=Math.max(1,Math.min(365,dateDiff(hoje,inicio)+1)),checks=S.bibliaChecks||{},feitos=Object.values(checks).filter(Boolean).length,pct=Math.round(feitos/365*100),atual=BIBLE_PLAN[dia-1];
  $("#view").innerHTML=`<h2 class="serif">Bíblia em 1 ano</h2><p class="mute">Leia a Bíblia inteira em 365 dias, seguindo a ordem dos livros. Marque cada leitura quando concluir.</p><div class="bible-today"><p class="mute">Sua leitura de hoje · Dia ${dia} de 365</p><h3 style="margin:4px 0 8px">${atual.ref}</h3><label class="bible-day" style="margin:0"><input type="checkbox" data-bible-day="${dia}" ${checks[dia]?"checked":""}><span><span class="bible-ref">Marcar leitura do dia ${dia} como concluída</span><br><span class="mute">Leia os capítulos na sua Bíblia e marque o check.</span></span></label></div><p><strong>${feitos} de 365 dias concluídos</strong> <span class="mute">· ${pct}%</span></p><div class="bible-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><h3>Data de início</h3><div class="bible-controls"><input type="date" id="bibliaInicio" value="${start}" aria-label="Data de início do plano"><button id="salvarBibliaInicio">Salvar</button></div><h3>Plano completo</h3><p class="mute">Leituras distribuídas pelos 66 livros, do Gênesis ao Apocalipse. Você pode marcar ou desmarcar qualquer dia.</p><div>${BIBLE_PLAN.map(item=>`<label class="bible-day ${checks[item.day]?"done":""}"><input type="checkbox" data-bible-day="${item.day}" ${checks[item.day]?"checked":""}><span><span class="mute">Dia ${item.day}${item.day===dia?" · HOJE":""}</span><br><span class="bible-ref">${item.ref}</span></span></label>`).join("")}</div>`;
 }
+
+function renderEstudo(){
+ const cfg=S.aiConfig||{};
+ $("#view").innerHTML=`<h2 class="serif">Estudo bíblico diário</h2>
+ <p class="mute">Gere um estudo aprofundado para hoje ou crie um plano devocional personalizado. A IA ajuda no estudo; confira as referências na sua Bíblia.</p>
+ <div class="ai-panel">
+ <h3 style="margin-top:0">Conexão com a IA</h3>
+ <label for="aiEndpoint">Endereço do seu Cloudflare Worker</label><input id="aiEndpoint" type="url" placeholder="https://seu-worker.seu-subdominio.workers.dev" value="${esc(cfg.endpoint||"")}">
+ <label for="aiToken">Token de acesso do aplicativo</label><input id="aiToken" type="password" autocomplete="off" placeholder="Token configurado no Worker" value="${esc(cfg.token||"")}">
+ <label for="aiProvider">Provedor de IA</label><select id="aiProvider"><option value="openai" ${(cfg.provider||"openai")==="openai"?"selected":""}>OpenAI</option><option value="gemini" ${cfg.provider==="gemini"?"selected":""}>Google Gemini</option><option value="anthropic" ${cfg.provider==="anthropic"?"selected":""}>Anthropic Claude</option></select>
+ <p class="mute">As chaves dos provedores ficam no Cloudflare, nunca dentro do aplicativo.</p>
+ </div>
+ <div class="ai-panel">
+ <h3 style="margin-top:0">Criar conteúdo</h3>
+ <label for="aiMode">Tipo de conteúdo</label><select id="aiMode"><option value="daily">Estudo bíblico para hoje</option><option value="plan">Plano com vários dias</option></select>
+ <label for="aiTheme">Tema ou objetivo espiritual</label><input id="aiTheme" placeholder="Ex.: fé, família, ansiedade, perdão, oração">
+ <label for="aiPassage">Livro ou passagem (opcional)</label><input id="aiPassage" placeholder="Ex.: Evangelho de João, Salmo 23">
+ <label for="aiDays">Quantidade de dias (para plano)</label><input id="aiDays" type="number" min="1" max="30" value="7">
+ <label for="aiLevel">Profundidade</label><select id="aiLevel"><option value="devocional">Devocional acessível</option><option value="intermediario">Intermediário</option><option value="aprofundado">Aprofundado, com contexto e teologia</option></select>
+ <label for="aiAudience">Público-alvo</label><input id="aiAudience" placeholder="Ex.: adultos, jovens, novos convertidos">
+ <button class="primary" id="gerarEstudo">Gerar com IA</button>
+ <p id="aiStatus" class="mute" role="status" aria-live="polite"></p>
+ </div><div id="aiOutput"></div>`;
+}
+async function gerarConteudoIA(){
+ const btn=$("#gerarEstudo"),status=$("#aiStatus"),out=$("#aiOutput"),cfg={endpoint:$("#aiEndpoint").value.trim().replace(/\/$/,""),token:$("#aiToken").value.trim(),provider:$("#aiProvider").value};
+ S.aiConfig=cfg;save();
+ if(!cfg.endpoint||!/^https:\/\//i.test(cfg.endpoint)||!cfg.token){status.textContent="Informe o endereço HTTPS do Worker e o token de acesso.";return}
+ const mode=$("#aiMode").value,days=Math.max(1,Math.min(30,Number($("#aiDays").value)||7));
+ const payload={mode,days,theme:$("#aiTheme").value.trim(),passage:$("#aiPassage").value.trim(),level:$("#aiLevel").value,audience:$("#aiAudience").value.trim(),date:K};
+ btn.disabled=true;btn.textContent="Preparando estudo…";status.textContent="Conectando ao provedor selecionado…";out.innerHTML="";
+ try{
+  const response=await fetch(cfg.endpoint+"/api/devotional",{method:"POST",headers:{"Content-Type":"application/json","X-App-Token":cfg.token},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Não foi possível gerar o conteúdo. Verifique a configuração do Worker.");
+  const content=data.content||data.result||"";
+  let parsed=null;try{const clean=content.replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,"");parsed=JSON.parse(clean)}catch(e){}
+  if(mode==="plan"&&parsed&&Array.isArray(parsed.days)){
+   S.aiPlans=S.aiPlans||[];const plan={id:Date.now(),theme:payload.theme||"Plano personalizado",createdAt:new Date().toISOString(),days:parsed.days};S.aiPlans.unshift(plan);save();
+   out.innerHTML="<div class='ai-panel'><h3>Plano criado e salvo neste aparelho</h3>"+parsed.days.map((d,i)=>`<div class="ai-day"><h3>Dia ${i+1}: ${esc(d.title||"Estudo")}</h3><p><strong>Leitura:</strong> ${esc(d.passage||"")}</p><p><strong>Contexto:</strong> ${esc(d.context||"")}</p><p><strong>Estudo:</strong> ${esc(d.study||"")}</p><p><strong>Reflexão:</strong> ${esc((d.questions||[]).join(" · "))}</p><p><strong>Aplicação:</strong> ${esc(d.application||"")}</p><p><strong>Oração:</strong> ${esc(d.prayer||"")}</p></div>`).join("")+"</div>";
+  }else{
+   out.innerHTML=`<div class="ai-panel ai-result"><h3>Estudo gerado</h3>${esc(content)}</div>`;
+   S.aiDaily=S.aiDaily||{};S.aiDaily[K]=content;save();
+  }
+  status.textContent="Conteúdo gerado com sucesso.";
+ }catch(err){status.textContent="Erro: "+err.message}
+ finally{btn.disabled=false;btn.textContent="Gerar com IA"}
+}
+
 function renderNotas(){
   const ks=Object.keys(S.notas).filter(k=>S.notas[k].trim()).sort().reverse();
   $("#view").innerHTML=ks.length?ks.map(k=>{const [y,m,dd]=k.split("-");const dt=new Date(y,m-1,dd);
@@ -160,7 +211,7 @@ function renderAjustes(){const r=S.lembrete;
   <div class="form"><input type="time" id="hora" value="${r?r.h:"07:00"}" aria-label="Horário do lembrete"><button class="primary" id="lemb" style="width:auto;margin:0">${r?"Desativar lembrete":"Ativar lembrete"}</button></div>
   <p class="mute" role="status" style="margin-top:10px">${msgL}</p>`}
 checkLemb();setInterval(checkLemb,30000);
-function render(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));({hoje:renderHoje,biblia:renderBiblia,notas:renderNotas,ajustes:renderAjustes})[tab]()}
+function render(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));({hoje:renderHoje,estudo:renderEstudo,biblia:renderBiblia,notas:renderNotas,ajustes:renderAjustes})[tab]()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;msgL="";render()}
   else if(b.id==="salvarBibliaInicio"){const v=$("#bibliaInicio").value;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){alert("Escolha uma data válida.");return}const [yy,mm,ddd]=v.split("-").map(Number);if(new Date(yy,mm-1,ddd)>hoje){alert("A data de início não pode estar no futuro.");return}S.bibliaInicio=v;save();render()}\n  else if(b.id==="ler"){const i=S.lidos.indexOf(K);i<0?S.lidos.push(K):S.lidos.splice(i,1);save();render()}
@@ -176,6 +227,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
     else{const h=$("#hora").value||"07:00";S.lembrete={h};delete S.avisado;msgL="Lembrete ativado para "+h+".";
       try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
     save();render()}});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="gerarEstudo")gerarConteudoIA()});
 document.addEventListener("change",e=>{if(e.target.matches("input[data-bible-day]")){const day=e.target.dataset.bibleDay;S.bibliaChecks=S.bibliaChecks||{};if(e.target.checked)S.bibliaChecks[day]=true;else delete S.bibliaChecks[day];save();renderBiblia()}});\ndocument.addEventListener("input",e=>{if(e.target.id==="nota"){S.notas[K]=e.target.value;save()}});
 render();
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js")}catch(e){}
