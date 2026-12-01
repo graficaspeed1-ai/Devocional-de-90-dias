@@ -42,7 +42,7 @@ export default {
     const d=await r.json();if(!r.ok)throw new Error(d.error?.message||"Falha na API Gemini.");content=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
    } else {
     if (!env.ANTHROPIC_API_KEY) throw new Error("Falta configurar ANTHROPIC_API_KEY no Cloudflare.");
-    const model=env.ANTHROPIC_MODEL||"claude-3-5-haiku-latest";
+    const model=env.ANTHROPIC_MODEL||"claude-haiku-4-5-20251001";
     const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01","content-type":"application/json"},body:JSON.stringify({model,max_tokens:mode==="plan"?12000:5000,messages:[{role:"user",content:prompt}]})});
     const d=await r.json();if(!r.ok)throw new Error(d.error?.message||"Falha na API Claude.");content=d.content?.map(p=>p.text||"").join("")||"";
    }
