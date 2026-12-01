@@ -30,7 +30,7 @@ p{margin:0}.mute{color:var(--mute);font-size:.92rem}
 button,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tabs{display:flex;gap:8px;margin:14px 0 20px}.tabs button{flex:1}
+.tabs{display:flex;gap:6px;margin:14px 0 20px;flex-wrap:wrap}.tabs button{flex:1 1 auto;padding:0 10px;font-size:.88rem}.bible-progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 16px}.bible-progress span{display:block;height:100%;background:var(--acc)}.bible-day{display:flex;align-items:flex-start;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:7px 0}.bible-day input{width:20px;height:20px;accent-color:var(--acc);margin:2px 0 0;flex:none}.bible-day.done{opacity:.68}.bible-day.done .bible-ref{text-decoration:line-through}.bible-ref{font-weight:600}.bible-today{border:1px solid var(--acc);border-radius:14px;padding:14px;margin:12px 0;background:var(--surf)}.bible-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bible-controls input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);padding:8px;flex:1}
 [aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .verse{border-left:4px solid var(--acc);padding:2px 0 2px 14px;margin:16px 0;font-size:1.25rem;line-height:1.45}
 .body{font-size:1.15rem;line-height:1.65}
@@ -46,7 +46,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 <body>
 <main>
   <h1 id="data"></h1>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="hoje" aria-selected="true">Hoje</button><button role="tab" data-tab="notas" aria-selected="false">Anotações</button><button role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="hoje" aria-selected="true">Hoje</button><button role="tab" data-tab="biblia" aria-selected="false">Bíblia em 1 ano</button><button role="tab" data-tab="notas" aria-selected="false">Anotações</button><button role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button></div>
   <section id="view"></section>
 </main>
 <script>
@@ -136,6 +136,13 @@ function renderHoje(){
   <button id="share" style="width:100%;margin-top:10px">Compartilhar</button><br>
   <span class="streak">${n?n+(n>1?" dias seguidos":" dia seguido"):"Comece sua sequência hoje"}</span>`;
 }
+const BIBLE_BOOKS=[["Gênesis",50],["Êxodo",40],["Levítico",27],["Números",36],["Deuteronômio",34],["Josué",24],["Juízes",21],["Rute",4],["1 Samuel",31],["2 Samuel",24],["1 Reis",22],["2 Reis",25],["1 Crônicas",29],["2 Crônicas",36],["Esdras",10],["Neemias",13],["Ester",10],["Jó",42],["Salmos",150],["Provérbios",31],["Eclesiastes",12],["Cântico dos Cânticos",8],["Isaías",66],["Jeremias",52],["Lamentações",5],["Ezequiel",48],["Daniel",12],["Oseias",14],["Joel",3],["Amós",9],["Obadias",1],["Jonas",4],["Miqueias",7],["Naum",3],["Habacuque",3],["Sofonias",3],["Ageu",2],["Zacarias",14],["Malaquias",4],["Mateus",28],["Marcos",16],["Lucas",24],["João",21],["Atos",28],["Romanos",16],["1 Coríntios",16],["2 Coríntios",13],["Gálatas",6],["Efésios",6],["Filipenses",4],["Colossenses",4],["1 Tessalonicenses",5],["2 Tessalonicenses",3],["1 Timóteo",6],["2 Timóteo",4],["Tito",3],["Filemom",1],["Hebreus",13],["Tiago",5],["1 Pedro",5],["2 Pedro",3],["1 João",5],["2 João",1],["3 João",1],["Judas",1],["Apocalipse",22]];
+const BIBLE_PLAN=(()=>{let bi=0,ch=1,acc=0;return Array.from({length:365},(_,i)=>{acc+=94;let left=3;if(acc>=365){left=4;acc-=365}const refs=[];while(left>0&&bi<BIBLE_BOOKS.length){const [name,total]=BIBLE_BOOKS[bi],take=Math.min(left,total-ch+1),end=ch+take-1;refs.push(name+" "+(take===1?ch:ch+"–"+end));left-=take;ch=end+1;if(ch>total){bi++;ch=1}}return{day:i+1,ref:refs.join("; ")}})})();
+const dateDiff=(a,b)=>Math.floor((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);
+function renderBiblia(){
+ const start=S.bibliaInicio||K,[y,m,dd]=start.split("-").map(Number),inicio=new Date(y,m-1,dd),dia=Math.max(1,Math.min(365,dateDiff(hoje,inicio)+1)),checks=S.bibliaChecks||{},feitos=Object.values(checks).filter(Boolean).length,pct=Math.round(feitos/365*100),atual=BIBLE_PLAN[dia-1];
+ $("#view").innerHTML=`<h2 class="serif">Bíblia em 1 ano</h2><p class="mute">Leia a Bíblia inteira em 365 dias, seguindo a ordem dos livros. Marque cada leitura quando concluir.</p><div class="bible-today"><p class="mute">Sua leitura de hoje · Dia ${dia} de 365</p><h3 style="margin:4px 0 8px">${atual.ref}</h3><label class="bible-day" style="margin:0"><input type="checkbox" data-bible-day="${dia}" ${checks[dia]?"checked":""}><span><span class="bible-ref">Marcar leitura do dia ${dia} como concluída</span><br><span class="mute">Leia os capítulos na sua Bíblia e marque o check.</span></span></label></div><p><strong>${feitos} de 365 dias concluídos</strong> <span class="mute">· ${pct}%</span></p><div class="bible-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><h3>Data de início</h3><div class="bible-controls"><input type="date" id="bibliaInicio" value="${start}" aria-label="Data de início do plano"><button id="salvarBibliaInicio">Salvar</button></div><h3>Plano completo</h3><p class="mute">Leituras distribuídas pelos 66 livros, do Gênesis ao Apocalipse. Você pode marcar ou desmarcar qualquer dia.</p><div>${BIBLE_PLAN.map(item=>`<label class="bible-day ${checks[item.day]?"done":""}"><input type="checkbox" data-bible-day="${item.day}" ${checks[item.day]?"checked":""}><span><span class="mute">Dia ${item.day}${item.day===dia?" · HOJE":""}</span><br><span class="bible-ref">${item.ref}</span></span></label>`).join("")}</div>`;
+}
 function renderNotas(){
   const ks=Object.keys(S.notas).filter(k=>S.notas[k].trim()).sort().reverse();
   $("#view").innerHTML=ks.length?ks.map(k=>{const [y,m,dd]=k.split("-");const dt=new Date(y,m-1,dd);
@@ -153,10 +160,10 @@ function renderAjustes(){const r=S.lembrete;
   <div class="form"><input type="time" id="hora" value="${r?r.h:"07:00"}" aria-label="Horário do lembrete"><button class="primary" id="lemb" style="width:auto;margin:0">${r?"Desativar lembrete":"Ativar lembrete"}</button></div>
   <p class="mute" role="status" style="margin-top:10px">${msgL}</p>`}
 checkLemb();setInterval(checkLemb,30000);
-function render(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));({hoje:renderHoje,notas:renderNotas,ajustes:renderAjustes})[tab]()}
+function render(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));({hoje:renderHoje,biblia:renderBiblia,notas:renderNotas,ajustes:renderAjustes})[tab]()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;msgL="";render()}
-  else if(b.id==="ler"){const i=S.lidos.indexOf(K);i<0?S.lidos.push(K):S.lidos.splice(i,1);save();render()}
+  else if(b.id==="salvarBibliaInicio"){const v=$("#bibliaInicio").value;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){alert("Escolha uma data válida.");return}const [yy,mm,ddd]=v.split("-").map(Number);if(new Date(yy,mm-1,ddd)>hoje){alert("A data de início não pode estar no futuro.");return}S.bibliaInicio=v;save();render()}\n  else if(b.id==="ler"){const i=S.lidos.indexOf(K);i<0?S.lidos.push(K):S.lidos.splice(i,1);save();render()}
   else if(b.id==="share"){const d=DEV[idx],t=d.tema+" ("+d.ref+")\n\n"+d.v+"\n\n"+d.r+"\n\nOração: "+d.o;
     if(navigator.share){navigator.share({title:"Devocional diário",text:t}).catch(()=>{})}
     else{try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Texto copiado"})}catch(e){}}}
@@ -169,7 +176,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
     else{const h=$("#hora").value||"07:00";S.lembrete={h};delete S.avisado;msgL="Lembrete ativado para "+h+".";
       try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
     save();render()}});
-document.addEventListener("input",e=>{if(e.target.id==="nota"){S.notas[K]=e.target.value;save()}});
+document.addEventListener("change",e=>{if(e.target.matches("input[data-bible-day]")){const day=e.target.dataset.bibleDay;S.bibliaChecks=S.bibliaChecks||{};if(e.target.checked)S.bibliaChecks[day]=true;else delete S.bibliaChecks[day];save();renderBiblia()}});\ndocument.addEventListener("input",e=>{if(e.target.id==="nota"){S.notas[K]=e.target.value;save()}});
 render();
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js")}catch(e){}
 </script>
